@@ -1,17 +1,20 @@
-const { INITIAL_BALANCE } = require('../config');
+const { INITIAL_BALANCE, SIGNATURE_SCHEME } = require('../config');
 const ChainUtil = require('../chain-util');
 const Transaction = require('./transaction');
 
 class Wallet {
-  constructor() {
+  constructor(scheme = SIGNATURE_SCHEME) {
     this.balance = INITIAL_BALANCE;
-    this.keyPair = ChainUtil.genKeyPair();
-    this.publicKey = this.keyPair.getPublic().encode('hex');
+    this.scheme = scheme;
+    this.keyPair = ChainUtil.genKeyPair(scheme);
+    this.publicKey = this.keyPair.publicKey;
+    this.address = ChainUtil.addressFor(scheme, this.publicKey);
   }
 
   toString() {
     return `Wallet -
-      publicKey : ${this.publicKey.toString()}
+      scheme    : ${this.scheme}
+      address   : ${this.address}
       balance   : ${this.balance}`;
   }
 
@@ -28,7 +31,7 @@ class Wallet {
       return;
     }
 
-    let transaction = transactionPool.existingTransaction(this.publicKey);
+    let transaction = transactionPool.existingTransaction(this.address);
 
     if (transaction) {
       transaction.update(this, recipient, amount);
@@ -54,11 +57,11 @@ class Wallet {
     let balance = INITIAL_BALANCE;
     let startTime = 0;
 
-    const sent = transactions.filter(t => t.input.address === this.publicKey);
+    const sent = transactions.filter(t => t.input.address === this.address);
     if (sent.length > 0) {
       const latest = sent.reduce((prev, cur) =>
         prev.input.timestamp > cur.input.timestamp ? prev : cur);
-      const own = latest.outputs.find(o => o.address === this.publicKey);
+      const own = latest.outputs.find(o => o.address === this.address);
       balance = own ? own.amount : 0;
       startTime = latest.input.timestamp;
     }
@@ -66,7 +69,7 @@ class Wallet {
     transactions.forEach(t => {
       if (t.input.timestamp > startTime) {
         t.outputs.forEach(o => {
-          if (o.address === this.publicKey && t.input.address !== this.publicKey) balance += o.amount;
+          if (o.address === this.address && t.input.address !== this.address) balance += o.amount;
         });
       }
     });
@@ -76,9 +79,7 @@ class Wallet {
 
   // portofoli i vete blockchain-it, qe nenshkruan shperblimet e minatoreve
   static blockchainWallet() {
-    const blockchainWallet = new this();
-    blockchainWallet.address = 'blockchain-wallet';
-    return blockchainWallet;
+    return new this();
   }
 }
 

@@ -57,14 +57,24 @@ app.get('/balance', (req, res) => {
   res.json({
     coin: COIN_NAME,
     symbol: COIN_SYMBOL,
-    address: wallet.publicKey,
+    address: wallet.address,
     balance: wallet.calculateBalance(bc)
   });
 });
 
-app.get('/public-key', (req, res) => {
-  res.json({ publicKey: wallet.publicKey });
+// details of this node's wallet, including which signature scheme it uses
+app.get('/wallet', (req, res) => {
+  res.json({
+    scheme: wallet.scheme,
+    address: wallet.address,
+    publicKeyBytes: wallet.publicKey.replace('.', '').length / 2,
+    publicKey: wallet.publicKey
+  });
 });
 
-app.listen(HTTP_PORT, () => console.log(`${COIN_NAME} (${COIN_SYMBOL}) - listening on port: ${HTTP_PORT}`));
+app.get('/public-key', (req, res) => {
+  res.json({ scheme: wallet.scheme, publicKey: wallet.publicKey });
+});
+
+app.listen(HTTP_PORT, () => console.log(`${COIN_NAME} (${COIN_SYMBOL}) - listening on port: ${HTTP_PORT} - wallet scheme: ${wallet.scheme}`));
 p2pServer.listen();

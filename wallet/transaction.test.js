@@ -13,7 +13,7 @@ describe('Transaction', () => {
   });
 
   it('outputs the `amount` subtracted from the wallet balance', () => {
-    expect(transaction.outputs.find(output => output.address === wallet.publicKey).amount)
+    expect(transaction.outputs.find(output => output.address === wallet.address).amount)
       .toEqual(wallet.balance - amount);
   });
 
@@ -56,7 +56,7 @@ describe('Transaction', () => {
     });
 
     it("subtracts the next amount from the sender's output", () => {
-      expect(transaction.outputs.find(output => output.address === wallet.publicKey).amount)
+      expect(transaction.outputs.find(output => output.address === wallet.address).amount)
         .toEqual(wallet.balance - amount - nextAmount);
     });
 
@@ -72,7 +72,7 @@ describe('Transaction', () => {
     });
 
     it("rewards the miner's wallet", () => {
-      expect(transaction.outputs.find(output => output.address === wallet.publicKey).amount)
+      expect(transaction.outputs.find(output => output.address === wallet.address).amount)
         .toEqual(MINING_REWARD);
     });
 

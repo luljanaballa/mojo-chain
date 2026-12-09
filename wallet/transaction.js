@@ -9,7 +9,7 @@ class Transaction {
   }
 
   update(senderWallet, recipient, amount) {
-    const senderOutput = this.outputs.find(output => output.address === senderWallet.publicKey);
+    const senderOutput = this.outputs.find(output => output.address === senderWallet.address);
 
     if (amount > senderOutput.amount) {
       console.log(`Amount: ${amount} exceeds balance.`);
@@ -38,7 +38,7 @@ class Transaction {
     }
 
     return Transaction.transactionWithOutputs(senderWallet, [
-      { amount: senderWallet.balance - amount, address: senderWallet.publicKey },
+      { amount: senderWallet.balance - amount, address: senderWallet.address },
       { amount, address: recipient }
     ]);
   }
@@ -46,24 +46,44 @@ class Transaction {
   // shperblimi i minatorit: monedha te reja qe i jep vete blockchain-i
   static rewardTransaction(minerWallet, blockchainWallet) {
     return Transaction.transactionWithOutputs(blockchainWallet, [
-      { amount: MINING_REWARD, address: minerWallet.publicKey }
+      { amount: MINING_REWARD, address: minerWallet.address }
     ]);
+  }
+
+  // The signature covers the outputs AND every input field, so nobody can
+  // change the amount, timestamp, sender or scheme without breaking it.
+  static signingHash(transaction) {
+    const { timestamp, amount, address, scheme, publicKey } = transaction.input;
+    return ChainUtil.hash({
+      id: transaction.id,
+      outputs: transaction.outputs,
+      input: { timestamp, amount, address, scheme, publicKey }
+    });
   }
 
   static signTransaction(transaction, senderWallet) {
     transaction.input = {
       timestamp: Date.now(),
       amount: senderWallet.balance,
-      address: senderWallet.publicKey,
-      signature: senderWallet.sign(ChainUtil.hash(transaction.outputs))
+      address: senderWallet.address,
+      scheme: senderWallet.scheme,
+      publicKey: senderWallet.publicKey
     };
+    transaction.input.signature = senderWallet.sign(Transaction.signingHash(transaction));
   }
 
   static verifyTransaction(transaction) {
+    const { input } = transaction;
+    if (!input) return false;
+
+    // the public key must belong to the address that is spending the coins
+    if (ChainUtil.addressFor(input.scheme, input.publicKey) !== input.address) return false;
+
     return ChainUtil.verifySignature(
-      transaction.input.address,
-      transaction.input.signature,
-      ChainUtil.hash(transaction.outputs)
+      input.scheme,
+      input.publicKey,
+      input.signature,
+      Transaction.signingHash(transaction)
     );
   }
 }

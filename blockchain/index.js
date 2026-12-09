@@ -1,4 +1,6 @@
 const Block = require('./block');
+const Transaction = require('../wallet/transaction');
+const { MINING_REWARD } = require('../config');
 
 class Blockchain {
   constructor() {
@@ -22,6 +24,31 @@ class Blockchain {
         block.hash !== Block.blockHash(block)
       ) {
         return false;
+      }
+
+      if (!Blockchain.hasValidTransactions(block)) return false;
+    }
+
+    return true;
+  }
+
+  // Every transaction in a block must carry a valid signature (ECDSA, ML-DSA or
+  // hybrid), its outputs must add up to its input, and a block may contain at
+  // most one mining reward of exactly MINING_REWARD coins.
+  static hasValidTransactions(block) {
+    if (!Array.isArray(block.data)) return true; // plain data blocks (used in tests)
+
+    const transactions = block.data.filter(t => t && t.input && Array.isArray(t.outputs));
+    let rewards = 0;
+
+    for (const transaction of transactions) {
+      if (!Transaction.verifyTransaction(transaction)) return false;
+
+      const outputTotal = transaction.outputs.reduce((total, o) => total + o.amount, 0);
+      if (outputTotal !== transaction.input.amount) {
+        const isReward = transaction.outputs.length === 1 &&
+          transaction.outputs[0].amount === MINING_REWARD;
+        if (!isReward || ++rewards > 1) return false;
       }
     }
 

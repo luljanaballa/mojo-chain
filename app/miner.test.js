@@ -14,7 +14,7 @@ describe('Miner', () => {
     sender = new Wallet();
     p2pServer = { syncChains: jest.fn(), broadcastClearTransactions: jest.fn() };
     miner = new Miner(bc, tp, minerWallet, p2pServer);
-    sender.createTransaction(minerWallet.publicKey, 40, bc, tp);
+    sender.createTransaction(minerWallet.address, 40, bc, tp);
   });
 
   it('adds a block with the valid transactions plus the reward', () => {

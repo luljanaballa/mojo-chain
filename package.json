@@ -1,16 +1,19 @@
 {
   "name": "mojo-chain",
   "version": "1.0.0",
-  "description": "",
+  "description": "Proof-of-work blockchain in Node.js with post-quantum (ML-DSA / FIPS 204) and hybrid signatures",
   "main": "app/index.js",
   "scripts": {
-    "test": "jest --watchAll",
+    "test": "jest",
+    "test:watch": "jest --watchAll",
+    "test:all-schemes": "SIG_SCHEME=ecdsa jest && SIG_SCHEME=ml-dsa jest && SIG_SCHEME=hybrid jest",
+    "benchmark": "node scripts/benchmark.js",
     "dev-test": "nodemon dev-test",
     "start": "node ./app",
     "dev": "nodemon ./app"
   },
   "keywords": [],
-  "author": "",
+  "author": "Luljana Balla",
   "license": "ISC",
   "type": "commonjs",
   "jest": {
@@ -21,6 +24,7 @@
     "nodemon": "^3.1.14"
   },
   "dependencies": {
+    "@noble/post-quantum": "0.4.1",
     "body-parser": "^2.4.0",
     "crypto-js": "^4.2.0",
     "elliptic": "^6.6.1",

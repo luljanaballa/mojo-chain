@@ -27,7 +27,7 @@ describe('Wallet', () => {
       });
 
       it('doubles the `sendAmount` subtracted from the wallet balance', () => {
-        expect(transaction.outputs.find(output => output.address === wallet.publicKey).amount)
+        expect(transaction.outputs.find(output => output.address === wallet.address).amount)
           .toEqual(wallet.balance - sendAmount * 2);
       });
 
@@ -46,7 +46,7 @@ describe('Wallet', () => {
       addBalance = 100;
       repeatAdd = 3;
       for (let i = 0; i < repeatAdd; i++) {
-        senderWallet.createTransaction(wallet.publicKey, addBalance, bc, tp);
+        senderWallet.createTransaction(wallet.address, addBalance, bc, tp);
       }
       bc.addBlock(tp.transactions);
     });
@@ -71,14 +71,14 @@ describe('Wallet', () => {
         tp.clear();
         subtractBalance = 60;
         recipientBalance = wallet.calculateBalance(bc);
-        wallet.createTransaction(senderWallet.publicKey, subtractBalance, bc, tp);
+        wallet.createTransaction(senderWallet.address, subtractBalance, bc, tp);
         bc.addBlock(tp.transactions);
       });
 
       describe('and the sender sends another transaction to the recipient', () => {
         beforeEach(() => {
           tp.clear();
-          senderWallet.createTransaction(wallet.publicKey, addBalance, bc, tp);
+          senderWallet.createTransaction(wallet.address, addBalance, bc, tp);
           bc.addBlock(tp.transactions);
         });
 

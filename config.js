@@ -7,4 +7,8 @@ const MINING_REWARD = 50; // sa monedha merr minatori per cdo bllok
 const COIN_NAME = 'Mojo';
 const COIN_SYMBOL = 'MOJO';
 
-module.exports = { DIFFICULTY, MINE_RATE, INITIAL_BALANCE, MINING_REWARD, COIN_NAME, COIN_SYMBOL };
+// Signature scheme for new wallets: 'ml-dsa' (post-quantum, default), 'hybrid' or 'ecdsa'.
+// Override with the SIG_SCHEME environment variable, e.g. SIG_SCHEME=hybrid npm start
+const SIGNATURE_SCHEME = process.env.SIG_SCHEME || 'ml-dsa';
+
+module.exports = { DIFFICULTY, MINE_RATE, INITIAL_BALANCE, MINING_REWARD, COIN_NAME, COIN_SYMBOL, SIGNATURE_SCHEME };
